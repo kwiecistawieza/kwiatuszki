@@ -21,7 +21,7 @@
             min-height: 100vh;
             margin: 0;
             
-            /* Domyślnie blokada na PC */
+            /* Domyślnie na komputerze blokujemy przewijanie - wygląda jak aplikacja */
             overflow: hidden; 
         }
 
@@ -299,50 +299,54 @@
 
 
         /* ========================================= */
-        /* --- POPRAWKI NA TELEFON (V3) --- */
+        /* --- POPRAWKI NA TELEFON (V4) --- */
         /* ========================================= */
         @media (max-width: 800px) {
             body {
-                overflow-y: auto; 
+                /* WAŻNE: Odblokowujemy przewijanie na telefonach */
+                overflow-y: scroll; 
                 height: auto;
                 min-height: 100vh;
-                padding-bottom: 30px; 
+                display: block; /* Zmieniamy flex na block, żeby elementy były jeden pod drugim */
             }
 
             #game-container {
+                display: block; /* Wyłączamy flexbox centrujący na telefonie */
                 height: auto; 
                 min-height: 100vh;
-                justify-content: flex-start; /* Zaczynamy od samej góry */
-                padding-top: 50px; /* Zmniejszony odstęp od góry */
+                padding-top: 70px; /* Miejsce na timer */
+                padding-bottom: 50px;
+                text-align: center; /* Centrowanie tekstu */
             }
 
             h1 {
-                font-size: 1.5rem; /* Mniejszy tytuł */
-                margin-bottom: 5px;
-                margin-top: 20px;
+                font-size: 1.8rem;
+                margin-top: 10px;
+                margin-bottom: 20px;
             }
 
             .scene {
-                /* BARDZO WAŻNE: Skalujemy wieżę do 55% i podciągamy do góry */
-                transform: scale(0.55); 
-                height: 250px; /* Zabiera mniej miejsca w pionie */
-                margin-top: -30px; /* Wjeżdża pod napis, robiąc miejsce na dole */
-                margin-bottom: 10px;
+                /* Wieża */
+                transform: scale(0.65); 
+                height: 300px; /* Rezerwujemy miejsce na wysokość wieży */
+                margin: 0 auto; /* Centrowanie */
+                /* Usuwamy negatywne marginesy, niech stoi naturalnie */
             }
 
             .controls-container {
+                /* Dźwignie - teraz będą normalnie pod spodem */
+                display: flex;
                 flex-wrap: wrap; 
-                width: 95%; 
-                gap: 8px; 
-                padding: 10px;
-                margin-bottom: 50px; /* Duży margines na dole na przewijanie */
-                z-index: 200;
+                justify-content: center;
+                width: 90%; 
+                margin: 20px auto 50px auto; /* Marginesy: Góra, Prawo, Dół, Lewo */
+                gap: 10px; 
+                padding: 15px;
             }
 
             .lever-btn {
-                /* Jeszcze mniejsze przyciski na wysokość */
                 min-width: 60px; 
-                min-height: 75px; 
+                min-height: 80px; 
                 flex: 1 0 28%; 
             }
 
@@ -352,8 +356,15 @@
             }
             
             #win-message {
+                position: fixed; /* Zostawiamy fixed, żeby było widać na środku ekranu */
                 min-width: 80%;
                 padding: 20px;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%) scale(0);
+            }
+            #win-message.show {
+                transform: translate(-50%, -50%) scale(1);
             }
         }
 
@@ -372,11 +383,13 @@
     <div id="game-container">
         <div id="timer-display">00:00</div>
         <h1>Kwiecista wieża</h1>
+        
         <div class="scene">
             <div class="tower" id="tower">
                 <div class="ceiling"></div>
             </div>
         </div>
+        
         <div class="controls-container" id="controls"></div>
     </div>
 
@@ -417,7 +430,13 @@
             if (name === "") { alert("Proszę wpisać imię i nazwisko!"); return; }
             playerName = name;
             document.getElementById('login-screen').style.display = 'none';
-            document.getElementById('game-container').style.display = 'flex';
+            document.getElementById('game-container').style.display = 'block'; // ZMIANA NA BLOCK DLA RWD
+            
+            // Jeśli to komputer, wracamy do flex w JS, żeby wyśrodkować
+            if (window.innerWidth > 800) {
+                 document.getElementById('game-container').style.display = 'flex';
+            }
+
             initGame();
             startTimer();
         }
