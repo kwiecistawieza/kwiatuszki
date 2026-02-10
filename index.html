@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Kwiecista wieża</title>
     <style>
         body {
@@ -20,7 +20,9 @@
             justify-content: center;
             min-height: 100vh;
             margin: 0;
-            overflow: hidden;
+            
+            /* Na komputerze blokujemy, na telefonie odblokujemy w @media */
+            overflow: hidden; 
         }
 
         /* --- LOGOWANIE --- */
@@ -105,13 +107,14 @@
             z-index: 1000;
         }
 
-        /* --- SCENA 3D (MAŁA) --- */
+        /* --- SCENA 3D --- */
         .scene {
             width: 300px;
             height: 380px;
             perspective: 1000px;
             margin-bottom: 50px;
             position: relative;
+            transition: transform 0.3s; 
         }
 
         .tower {
@@ -197,6 +200,7 @@
             box-shadow: 0 8px 32px rgba(0,0,0,0.3);
             position: relative;
             z-index: 100;
+            flex-wrap: nowrap; 
         }
 
         .lever-btn {
@@ -292,47 +296,67 @@
         }
         #player-result-name { font-weight: bold; font-size: 1.1rem; display: block; margin-bottom: 5px; }
         #player-result-time { font-family: monospace; font-size: 1.2rem; }
-/* --- POPRAWKA NA TELEFONY (DODAJ TO NA KOŃCU STYLI) --- */
+
+
+        /* ========================================= */
+        /* --- POPRAWKA NA TELEFONY (RWD) --- */
+        /* ========================================= */
         @media (max-width: 800px) {
             body {
-                /* Odblokowuje przewijanie na telefonie, żeby nic nie uciekło */
-                overflow: auto; 
+                overflow-y: auto; 
                 height: auto;
                 min-height: 100vh;
-                padding: 10px 0;
+                padding-bottom: 20px; 
             }
 
-            .controls-container {
-                /* Pozwala przyciskom przejść do nowej linii */
-                flex-wrap: wrap; 
-                width: 98%; /* Dopasowanie do szerokości ekranu */
-                gap: 8px; /* Mniejsze odstępy między guzikami */
-                padding: 10px;
+            #game-container {
+                height: auto; 
+                min-height: 100vh;
+                justify-content: flex-start; /* Układamy od góry */
+                padding-top: 90px; /* Duży odstęp od góry, żeby minąć stoper */
             }
 
-            .lever-btn {
-                /* Troszkę mniejsze przyciski, żeby łatwiej się mieściły */
-                min-width: 65px; 
-                min-height: 90px;
-                flex: 1 1 auto; /* Elastyczna szerokość */
-            }
-
-            .lever-label {
-                font-size: 22px; /* Nieco mniejsza cyfra */
+            h1 {
+                font-size: 1.6rem;
+                margin-bottom: 5px;
+                /* Przesuwamy tytuł w dół, bo stoper jest na górze */
+                margin-top: 0px; 
             }
 
             .scene {
-                /* Zmniejszamy margines, żeby przyciski w 2 rzędach nie weszły na wieżę */
-                margin-bottom: 10px;
-                /* Lekkie pomniejszenie samej wieży na małych ekranach */
-                transform: scale(0.85); 
+                /* KLUCZOWE: Mniejsza wieża i przesunięcie do góry */
+                transform: scale(0.65); /* Zmniejszamy do 65% */
+                margin-bottom: 0px; 
+                height: 280px; /* Mniej miejsca na wysokość */
+                margin-top: -30px; /* Podciągamy wieżę bliżej tytułu */
+            }
+
+            .controls-container {
+                flex-wrap: wrap; 
+                width: 95%; 
+                gap: 10px; 
+                padding: 15px;
+                /* Dodatkowy odstęp, żeby oddzielić od wieży */
+                margin-top: 0px; 
+                z-index: 200; /* Pewność że przyciski są klikalne */
+            }
+
+            .lever-btn {
+                min-width: 60px; 
+                min-height: 90px;
+                flex: 1 0 28%; 
+            }
+
+            .lever-label {
+                font-size: 22px; 
             }
             
-            h1 {
-                font-size: 1.8rem; /* Mniejszy tytuł na telefonie */
-                margin-top: 10px;
+            #win-message {
+                min-width: 80%;
+                padding: 20px;
             }
         }
+
     </style>
 </head>
 <body>
@@ -374,7 +398,6 @@
         const totalFloors = 5;
         const totalFaces = 8;
         
-        // --- KONFIGURACJA DŹWIGNI ---
         const leverConfigs = [
             { id: 1, targets: [3, 4] },
             { id: 2, targets: [2, 3] },
@@ -385,12 +408,7 @@
 
         let floorRotations = [0, 0, 0, 0, 0];
 
-        // --- UKŁAD STARTOWY (To czego sobie życzyłeś) ---
-        // Indeks 0 (góra) -> Obrazek 2
-        // Indeks 1 -> Obrazek 2
-        // Indeks 2 -> Obrazek 4
-        // Indeks 3 -> Obrazek 2
-        // Indeks 4 (dół) -> Obrazek 5
+        // --- UKŁAD STARTOWY ---
         const startConfig = [2, 2, 4, 2, 5];
 
         function startGame() {
@@ -431,7 +449,6 @@
                 floor.className = 'floor';
                 floor.id = `floor-${i}`;
                 
-                // Generowanie ścianek
                 for (let j = 1; j <= totalFaces; j++) {
                     const face = document.createElement('div');
                     face.className = 'face';
@@ -440,11 +457,6 @@
                     floor.appendChild(face);
                 }
                 tower.appendChild(floor);
-
-                // --- USTAWIENIE POZYCJI STARTOWEJ WG ŻYCZENIA ---
-                // Musimy obrócić piętro tak, aby obrazek z "startConfig" był na pozycji 0 (przód)
-                // Obrazek X znajduje się na kącie (X-1)*45.
-                // Aby był z przodu, musimy cofnąć piętro o ten sam kąt.
                 
                 let targetImg = startConfig[i];
                 floorRotations[i] = -((targetImg - 1) * 45);
