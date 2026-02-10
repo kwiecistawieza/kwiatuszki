@@ -292,7 +292,47 @@
         }
         #player-result-name { font-weight: bold; font-size: 1.1rem; display: block; margin-bottom: 5px; }
         #player-result-time { font-family: monospace; font-size: 1.2rem; }
+/* --- POPRAWKA NA TELEFONY (DODAJ TO NA KOŃCU STYLI) --- */
+        @media (max-width: 800px) {
+            body {
+                /* Odblokowuje przewijanie na telefonie, żeby nic nie uciekło */
+                overflow: auto; 
+                height: auto;
+                min-height: 100vh;
+                padding: 10px 0;
+            }
 
+            .controls-container {
+                /* Pozwala przyciskom przejść do nowej linii */
+                flex-wrap: wrap; 
+                width: 98%; /* Dopasowanie do szerokości ekranu */
+                gap: 8px; /* Mniejsze odstępy między guzikami */
+                padding: 10px;
+            }
+
+            .lever-btn {
+                /* Troszkę mniejsze przyciski, żeby łatwiej się mieściły */
+                min-width: 65px; 
+                min-height: 90px;
+                flex: 1 1 auto; /* Elastyczna szerokość */
+            }
+
+            .lever-label {
+                font-size: 22px; /* Nieco mniejsza cyfra */
+            }
+
+            .scene {
+                /* Zmniejszamy margines, żeby przyciski w 2 rzędach nie weszły na wieżę */
+                margin-bottom: 10px;
+                /* Lekkie pomniejszenie samej wieży na małych ekranach */
+                transform: scale(0.85); 
+            }
+            
+            h1 {
+                font-size: 1.8rem; /* Mniejszy tytuł na telefonie */
+                margin-top: 10px;
+            }
+        }
     </style>
 </head>
 <body>
