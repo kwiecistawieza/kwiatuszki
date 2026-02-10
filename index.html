@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Kwiecista wieża</title>
     <style>
+        /* ========================================= */
+        /* --- STYLE BAZOWE (DLA KOMPUTERA) --- */
+        /* ========================================= */
         body {
             background-color: #555; 
             background-image: url('background.png');
@@ -14,15 +17,14 @@
             
             font-family: 'Verdana', sans-serif;
             
+            /* Na komputerze centrujemy wszystko na środku ekranu */
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
             margin: 0;
-            
-            /* Domyślnie na komputerze blokujemy przewijanie - wygląda jak aplikacja */
-            overflow: hidden; 
+            overflow: hidden; /* Blokada przewijania na PC */
         }
 
         /* --- LOGOWANIE --- */
@@ -73,6 +75,7 @@
         /* --- KONTENER GRY --- */
         #game-container {
             display: none;
+            /* Na PC flexbox układa w kolumnie */
             flex-direction: column;
             align-items: center;
             width: 100%;
@@ -188,7 +191,7 @@
             border: 2px solid rgba(255,255,255,0.2);
         }
 
-        /* --- PANEL STEROWANIA --- */
+        /* --- PANEL STEROWANIA (PC) --- */
         .controls-container {
             display: flex;
             gap: 20px;
@@ -299,55 +302,62 @@
 
 
         /* ========================================= */
-        /* --- POPRAWKI NA TELEFON (V4) --- */
+        /* --- POPRAWKI NA TELEFON (V5 - STATIC FLOW) --- */
         /* ========================================= */
         @media (max-width: 800px) {
             body {
-                /* WAŻNE: Odblokowujemy przewijanie na telefonach */
-                overflow-y: scroll; 
+                /* Wyłączamy Flexboxa na body - to klucz do sukcesu */
+                display: block; 
+                overflow-y: auto; 
                 height: auto;
                 min-height: 100vh;
-                display: block; /* Zmieniamy flex na block, żeby elementy były jeden pod drugim */
+                padding-bottom: 40px; 
             }
 
             #game-container {
-                display: block; /* Wyłączamy flexbox centrujący na telefonie */
+                /* Wyłączamy centrowanie kontenera gry */
+                display: block; 
                 height: auto; 
                 min-height: 100vh;
-                padding-top: 70px; /* Miejsce na timer */
-                padding-bottom: 50px;
+                padding-top: 80px; /* Miejsce na timer */
                 text-align: center; /* Centrowanie tekstu */
             }
 
             h1 {
                 font-size: 1.8rem;
-                margin-top: 10px;
-                margin-bottom: 20px;
+                margin-bottom: 10px;
             }
 
             .scene {
-                /* Wieża */
-                transform: scale(0.65); 
-                height: 300px; /* Rezerwujemy miejsce na wysokość wieży */
-                margin: 0 auto; /* Centrowanie */
-                /* Usuwamy negatywne marginesy, niech stoi naturalnie */
+                /* Rezerwujemy sztywną wysokość dla wieży */
+                /* Dzięki temu dźwignie "wiedzą", że muszą być niżej */
+                height: 320px; 
+                width: 100%; /* Pełna szerokość kontenera */
+                margin: 0 auto;
+                transform: scale(0.65); /* Zmniejszenie wieży */
+                display: block;
             }
 
             .controls-container {
-                /* Dźwignie - teraz będą normalnie pod spodem */
+                /* Dźwignie jako zwykły blok pod spodem */
                 display: flex;
                 flex-wrap: wrap; 
                 justify-content: center;
                 width: 90%; 
-                margin: 20px auto 50px auto; /* Marginesy: Góra, Prawo, Dół, Lewo */
-                gap: 10px; 
-                padding: 15px;
+                margin: 10px auto; /* Centrowanie poziome */
+                
+                /* WAŻNE: To sprawia, że są "przyklejone" do dokumentu, a nie lewitują */
+                position: relative; 
+                top: auto;
+                left: auto;
+                background: rgba(255, 255, 255, 0.2); /* Lekkie tło */
             }
 
             .lever-btn {
                 min-width: 60px; 
                 min-height: 80px; 
                 flex: 1 0 28%; 
+                margin-bottom: 10px;
             }
 
             .lever-label {
@@ -356,15 +366,11 @@
             }
             
             #win-message {
-                position: fixed; /* Zostawiamy fixed, żeby było widać na środku ekranu */
+                /* Wygrana nadal na środku ekranu */
+                position: fixed; 
+                top: 50%; left: 50%;
                 min-width: 80%;
                 padding: 20px;
-                left: 50%;
-                top: 50%;
-                transform: translate(-50%, -50%) scale(0);
-            }
-            #win-message.show {
-                transform: translate(-50%, -50%) scale(1);
             }
         }
 
@@ -430,9 +436,9 @@
             if (name === "") { alert("Proszę wpisać imię i nazwisko!"); return; }
             playerName = name;
             document.getElementById('login-screen').style.display = 'none';
-            document.getElementById('game-container').style.display = 'block'; // ZMIANA NA BLOCK DLA RWD
+            document.getElementById('game-container').style.display = 'block'; // RWD BLOCK
             
-            // Jeśli to komputer, wracamy do flex w JS, żeby wyśrodkować
+            // Fix dla PC (wracamy do flex)
             if (window.innerWidth > 800) {
                  document.getElementById('game-container').style.display = 'flex';
             }
