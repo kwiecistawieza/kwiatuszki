@@ -21,7 +21,7 @@
             min-height: 100vh;
             margin: 0;
             
-            /* Na komputerze blokujemy, na telefonie odblokujemy w @media */
+            /* Domyślnie blokada na PC */
             overflow: hidden; 
         }
 
@@ -114,7 +114,7 @@
             perspective: 1000px;
             margin-bottom: 50px;
             position: relative;
-            transition: transform 0.3s; 
+            transition: transform 0.3s;
         }
 
         .tower {
@@ -299,56 +299,56 @@
 
 
         /* ========================================= */
-        /* --- POPRAWKA NA TELEFONY (RWD) --- */
+        /* --- POPRAWKI NA TELEFON (V3) --- */
         /* ========================================= */
         @media (max-width: 800px) {
             body {
                 overflow-y: auto; 
                 height: auto;
                 min-height: 100vh;
-                padding-bottom: 20px; 
+                padding-bottom: 30px; 
             }
 
             #game-container {
                 height: auto; 
                 min-height: 100vh;
-                justify-content: flex-start; /* Układamy od góry */
-                padding-top: 90px; /* Duży odstęp od góry, żeby minąć stoper */
+                justify-content: flex-start; /* Zaczynamy od samej góry */
+                padding-top: 50px; /* Zmniejszony odstęp od góry */
             }
 
             h1 {
-                font-size: 1.6rem;
+                font-size: 1.5rem; /* Mniejszy tytuł */
                 margin-bottom: 5px;
-                /* Przesuwamy tytuł w dół, bo stoper jest na górze */
-                margin-top: 0px; 
+                margin-top: 20px;
             }
 
             .scene {
-                /* KLUCZOWE: Mniejsza wieża i przesunięcie do góry */
-                transform: scale(0.65); /* Zmniejszamy do 65% */
-                margin-bottom: 0px; 
-                height: 280px; /* Mniej miejsca na wysokość */
-                margin-top: -30px; /* Podciągamy wieżę bliżej tytułu */
+                /* BARDZO WAŻNE: Skalujemy wieżę do 55% i podciągamy do góry */
+                transform: scale(0.55); 
+                height: 250px; /* Zabiera mniej miejsca w pionie */
+                margin-top: -30px; /* Wjeżdża pod napis, robiąc miejsce na dole */
+                margin-bottom: 10px;
             }
 
             .controls-container {
                 flex-wrap: wrap; 
                 width: 95%; 
-                gap: 10px; 
-                padding: 15px;
-                /* Dodatkowy odstęp, żeby oddzielić od wieży */
-                margin-top: 0px; 
-                z-index: 200; /* Pewność że przyciski są klikalne */
+                gap: 8px; 
+                padding: 10px;
+                margin-bottom: 50px; /* Duży margines na dole na przewijanie */
+                z-index: 200;
             }
 
             .lever-btn {
+                /* Jeszcze mniejsze przyciski na wysokość */
                 min-width: 60px; 
-                min-height: 90px;
+                min-height: 75px; 
                 flex: 1 0 28%; 
             }
 
             .lever-label {
-                font-size: 22px; 
+                font-size: 20px; 
+                margin-bottom: 5px;
             }
             
             #win-message {
