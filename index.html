@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kwiecista wieża</title>
+    <style>
+        body {
+            background-color: #555; 
+            background-image: url('background.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            
+            font-family: 'Verdana', sans-serif;
+            
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* --- LOGOWANIE --- */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .login-box {
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 300px;
+        }
+
+        .login-box h2 { color: #333; margin-top: 0; }
+        
+        .login-box input {
+            width: 100%;
+            padding: 10px;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .login-box button {
+            background-color: #e6a8b3;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .login-box button:hover { background-color: #d48c94; }
+
+        /* --- KONTENER GRY --- */
+        #game-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            justify-content: center;
+            padding-top: 10px;
+            box-sizing: border-box;
+        }
+
+        h1 { 
+            color: #9e5a6b;
+            margin: 0 0 20px 0; 
+            text-align: center; 
+            font-size: 2.5rem;
+            text-shadow: 0px 0px 10px rgba(255,255,255,0.3); 
+            z-index: 100;
+        }
+
+        /* --- STOPER --- */
+        #timer-display {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #e6a8b3;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            border: 2px solid white;
+            z-index: 1000;
+        }
+
+        /* --- SCENA 3D (MAŁA) --- */
+        .scene {
+            width: 300px;
+            height: 380px;
+            perspective: 1000px;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .tower {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            transform-style: preserve-3d;
+            transform: rotateX(-15deg);
+            top: 0; 
+        }
+
+        /* --- PIĘTRA --- */
+        .floor {
+            position: absolute;
+            width: 100px;
+            height: 70px;
+            left: 50%;
+            margin-left: -50px;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        #floor-0 { top: 0px; z-index: 10; }
+        #floor-1 { top: 70px; z-index: 9; }
+        #floor-2 { top: 140px; z-index: 8; }
+        #floor-3 { top: 210px; z-index: 7; }
+        #floor-4 { top: 280px; z-index: 6; }
+
+        /* --- ŚCIANKI --- */
+        .face {
+            position: absolute;
+            width: 100px;
+            height: 70px;
+            line-height: 70px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            box-sizing: border-box;
+            border: 1px solid rgba(255,255,255,0.3);
+            backface-visibility: hidden; 
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .face:nth-child(1) { transform: rotateY(0deg) translateZ(121px); }
+        .face:nth-child(2) { transform: rotateY(45deg) translateZ(121px); }
+        .face:nth-child(3) { transform: rotateY(90deg) translateZ(121px); }
+        .face:nth-child(4) { transform: rotateY(135deg) translateZ(121px); }
+        .face:nth-child(5) { transform: rotateY(180deg) translateZ(121px); }
+        .face:nth-child(6) { transform: rotateY(225deg) translateZ(121px); }
+        .face:nth-child(7) { transform: rotateY(270deg) translateZ(121px); }
+        .face:nth-child(8) { transform: rotateY(315deg) translateZ(121px); }
+
+        /* --- SUFIT --- */
+        .ceiling {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background-image: url('background.png');
+            background-position: center center;
+            background-size: 500%;
+            background-color: #e6a8b3;
+            left: 50%;
+            top: 0;
+            transform: translate(-50%, -50%) rotateX(90deg) translateZ(0px);
+            clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+            z-index: 5;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        /* --- PANEL STEROWANIA --- */
+        .controls-container {
+            display: flex;
+            gap: 20px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 100;
+        }
+
+        .lever-btn {
+            background-color: #eddadd;
+            border: none;
+            border-radius: 15px;
+            padding: 15px 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.1s, background-color 0.2s;
+            min-width: 90px; 
+            min-height: 120px;
+            box-shadow: 0 6px 0 #cbaaaa;
+        }
+
+        .lever-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #cbaaaa;
+            background-color: #e0c0c5;
+        }
+
+        .lever-label {
+            font-size: 28px;
+            font-weight: bold;
+            color: #9e5a6b;
+            margin-bottom: 10px;
+        }
+
+        .mini-tower-viz {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 60px;
+        }
+
+        .viz-floor {
+            height: 10px;
+            width: 100%;
+            background-color: #ccc;
+            border-radius: 4px;
+        }
+
+        .viz-floor.active {
+            background-color: #f06292; 
+            box-shadow: 0 0 6px #f06292, 0 0 12px rgba(240, 98, 146, 0.5);
+        }
+
+        /* --- EKRAN WYGRANEJ --- */
+        #win-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background-color: #d8aeb7;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            z-index: 3000;
+            min-width: 400px;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            border: 4px solid white;
+        }
+        #win-message.show {
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+        
+        #win-message h2 { 
+            color: #9e5a6b;
+            margin: 0 0 10px 0; 
+            font-size: 2.2rem; 
+            text-shadow: none;
+        }
+        
+        #win-message .subtext { 
+            color: #9e5a6b;
+            font-size: 1.5rem; 
+            margin: 10px 0 30px 0; 
+            font-weight: bold;
+        }
+
+        #win-details {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(158, 90, 107, 0.3);
+            color: #9e5a6b;
+            font-size: 0.9rem;
+        }
+        #player-result-name { font-weight: bold; font-size: 1.1rem; display: block; margin-bottom: 5px; }
+        #player-result-time { font-family: monospace; font-size: 1.2rem; }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>Podaj imię i nazwisko</h2>
+            <input type="text" id="player-name-input" placeholder="Wpisz tutaj..." autocomplete="off">
+            <button onclick="startGame()">Rozpocznij grę</button>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <div id="timer-display">00:00</div>
+        <h1>Kwiecista wieża</h1>
+        <div class="scene">
+            <div class="tower" id="tower">
+                <div class="ceiling"></div>
+            </div>
+        </div>
+        <div class="controls-container" id="controls"></div>
+    </div>
+
+    <div id="win-message">
+        <h2>Gratulacje!</h2>
+        <h2>Udało Ci się rozwiązać zadanie!</h2>
+        <div class="subtext">Wyślij screen do Arii</div>
+        <div id="win-details">
+            <span id="player-result-name">Gracz</span>
+            Czas: <span id="player-result-time">00:00</span>
+        </div>
+    </div>
+
+    <script>
+        let playerName = "";
+        let timerInterval;
+        let secondsElapsed = 0;
+        
+        const totalFloors = 5;
+        const totalFaces = 8;
+        
+        // --- KONFIGURACJA DŹWIGNI ---
+        const leverConfigs = [
+            { id: 1, targets: [3, 4] },
+            { id: 2, targets: [2, 3] },
+            { id: 3, targets: [1, 2] },
+            { id: 4, targets: [0, 1] },
+            { id: 5, targets: [1, 3] }
+        ];
+
+        let floorRotations = [0, 0, 0, 0, 0];
+
+        // --- UKŁAD STARTOWY (To czego sobie życzyłeś) ---
+        // Indeks 0 (góra) -> Obrazek 2
+        // Indeks 1 -> Obrazek 2
+        // Indeks 2 -> Obrazek 4
+        // Indeks 3 -> Obrazek 2
+        // Indeks 4 (dół) -> Obrazek 5
+        const startConfig = [2, 2, 4, 2, 5];
+
+        function startGame() {
+            const input = document.getElementById('player-name-input');
+            const name = input.value.trim();
+            if (name === "") { alert("Proszę wpisać imię i nazwisko!"); return; }
+            playerName = name;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'flex';
+            initGame();
+            startTimer();
+        }
+
+        function startTimer() {
+            const timerDisplay = document.getElementById('timer-display');
+            secondsElapsed = 0;
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                const minutes = Math.floor(secondsElapsed / 60);
+                const seconds = secondsElapsed % 60;
+                const mStr = minutes < 10 ? "0" + minutes : minutes;
+                const sStr = seconds < 10 ? "0" + seconds : seconds;
+                timerDisplay.innerText = `${mStr}:${sStr}`;
+            }, 1000);
+        }
+
+        function stopTimer() { clearInterval(timerInterval); }
+
+        function initGame() {
+            const tower = document.getElementById('tower');
+            const controls = document.getElementById('controls');
+            const existingFloors = tower.querySelectorAll('.floor');
+            existingFloors.forEach(f => f.remove());
+            controls.innerHTML = '';
+
+            for (let i = 0; i < totalFloors; i++) {
+                const floor = document.createElement('div');
+                floor.className = 'floor';
+                floor.id = `floor-${i}`;
+                
+                // Generowanie ścianek
+                for (let j = 1; j <= totalFaces; j++) {
+                    const face = document.createElement('div');
+                    face.className = 'face';
+                    const imgNum = j;
+                    face.innerHTML = `<img src="${imgNum}.png" alt="${imgNum}" onerror="this.style.display='none'; this.parentNode.innerText='${imgNum}'">`;
+                    floor.appendChild(face);
+                }
+                tower.appendChild(floor);
+
+                // --- USTAWIENIE POZYCJI STARTOWEJ WG ŻYCZENIA ---
+                // Musimy obrócić piętro tak, aby obrazek z "startConfig" był na pozycji 0 (przód)
+                // Obrazek X znajduje się na kącie (X-1)*45.
+                // Aby był z przodu, musimy cofnąć piętro o ten sam kąt.
+                
+                let targetImg = startConfig[i];
+                floorRotations[i] = -((targetImg - 1) * 45);
+                updateFloorView(i);
+            }
+
+            leverConfigs.forEach((config, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'lever-btn';
+                btn.onclick = () => activateLever(index);
+                const label = document.createElement('span');
+                label.className = 'lever-label';
+                label.innerText = (index + 1);
+                btn.appendChild(label);
+                const viz = document.createElement('div');
+                viz.className = 'mini-tower-viz';
+                for (let f = 0; f < totalFloors; f++) {
+                    const bar = document.createElement('div');
+                    bar.className = 'viz-floor';
+                    if (config.targets.includes(f)) { bar.classList.add('active'); }
+                    viz.appendChild(bar);
+                }
+                btn.appendChild(viz);
+                controls.appendChild(btn);
+            });
+        }
+
+        function activateLever(leverIndex) {
+            const targets = leverConfigs[leverIndex].targets;
+            targets.forEach(floorIndex => {
+                floorRotations[floorIndex] -= 45;
+                updateFloorView(floorIndex);
+            });
+            checkWin();
+        }
+
+        function updateFloorView(floorIndex) {
+            const floor = document.getElementById(`floor-${floorIndex}`);
+            floor.style.transform = `rotateY(${floorRotations[floorIndex]}deg)`;
+        }
+
+        function checkWin() {
+            let allCorrect = true;
+            for (let i = 0; i < totalFloors; i++) {
+                const rotation = floorRotations[i];
+                const normalizedRotation = ((rotation % 360) + 360) % 360;
+                if (normalizedRotation !== 0) { allCorrect = false; break; }
+            }
+            if (allCorrect) {
+                stopTimer();
+                document.getElementById('player-result-name').innerText = playerName;
+                document.getElementById('player-result-time').innerText = document.getElementById('timer-display').innerText;
+                setTimeout(() => { document.getElementById('win-message').classList.add('show'); }, 600);
+            }
+        }
+    </script>
+</body>
+</html>
